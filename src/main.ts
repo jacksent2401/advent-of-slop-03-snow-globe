@@ -118,8 +118,10 @@ for (let i = 0; i < FLAKES; i++) {
 
 // ---- shake energy --------------------------------------------------------
 let energy = 0; // 0..1, decays
+let wobble = 0; // wobble phase timer, seconds remaining
 function shake(strength = 1): void {
-  energy = Math.min(1, energy + 0.7 * strength);
+  energy = Math.min(1, energy + 0.8 * strength);
+  wobble = Math.max(wobble, 1.6 * strength);
   for (const f of flakes) {
     const a = Math.random() * Math.PI * 2;
     const s = (2 + Math.random() * 5) * strength;
@@ -333,9 +335,17 @@ function frame(now: number): void {
   last = now;
 
   energy = Math.max(0, energy - dt * 0.5);
+  wobble = Math.max(0, wobble - dt);
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
+
+  // wobble the whole globe while shaking
+  const wob = wobble > 0 ? Math.sin(now * 0.04) * wobble * 7 : 0;
+  const wobY = wobble > 0 ? Math.cos(now * 0.031) * wobble * 4 : 0;
+
+  ctx.save();
+  ctx.translate(wob, wobY);
 
   // scene, clipped to the globe
   ctx.save();
@@ -384,6 +394,7 @@ function frame(now: number): void {
 
   drawGlass();
   drawBase();
+  ctx.restore();
 
   requestAnimationFrame(frame);
 }
