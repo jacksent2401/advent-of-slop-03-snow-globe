@@ -94,6 +94,7 @@ interface Flake {
   r: number; // flake radius
   phase: number;
   depth: number; // 0..1, parallax
+  settled: boolean; // resting on the ground
 }
 
 const FLAKES = 240;
@@ -109,9 +110,10 @@ function spawnFlake(f: Flake, atTop: boolean): void {
   f.r = 0.8 + Math.random() * 1.8;
   f.phase = Math.random() * Math.PI * 2;
   f.depth = Math.random();
+  f.settled = false;
 }
 for (let i = 0; i < FLAKES; i++) {
-  const f: Flake = { x: 0, y: 0, vx: 0, vy: 0, r: 1, phase: 0, depth: 0 };
+  const f: Flake = { x: 0, y: 0, vx: 0, vy: 0, r: 1, phase: 0, depth: 0, settled: false };
   spawnFlake(f, false);
   flakes.push(f);
 }
@@ -127,6 +129,12 @@ function shake(strength = 1): void {
     const s = (2 + Math.random() * 5) * strength;
     f.vx += Math.cos(a) * s;
     f.vy += Math.sin(a) * s - 2 * strength;
+    if (f.settled) {
+      // throw the settled snow back into the air
+      f.settled = false;
+      f.vx = (Math.random() - 0.5) * 14 * strength;
+      f.vy = -(4 + Math.random() * 10) * strength;
+    }
   }
 }
 
@@ -369,20 +377,24 @@ function frame(now: number): void {
     f.x += f.vx * dt;
     f.y += f.vy * dt;
 
+    // settle on the ground once things are calm
+    if (!f.settled && energy < 0.05 && f.y >= R * 0.55 - 2) {
+      f.settled = true;
+      f.y = R * 0.55 - 1 - Math.random() * 4;
+      f.x = Math.max(-R * 0.8, Math.min(R * 0.8, f.x));
+      f.vx = 0;
+      f.vy = 0;
+    }
+
     // keep inside the globe
     const d = Math.hypot(f.x, f.y);
     if (d > R - 3) {
-      if (f.y > 0 && energy < 0.05) {
-        // settled on the ground: respawn at top
-        spawnFlake(f, true);
-      } else {
-        const nx = f.x / d;
-        const ny = f.y / d;
-        f.x = nx * (R - 3);
-        f.y = ny * (R - 3);
-        f.vx *= -0.3;
-        f.vy *= -0.3;
-      }
+      const nx = f.x / d;
+      const ny = f.y / d;
+      f.x = nx * (R - 3);
+      f.y = ny * (R - 3);
+      f.vx *= -0.3;
+      f.vy *= -0.3;
     }
     ctx.globalAlpha = 0.6 + f.depth * 0.4;
     ctx.beginPath();
