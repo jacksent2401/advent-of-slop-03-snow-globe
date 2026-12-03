@@ -1,32 +1,20 @@
-# My Advent of AI Slop entry
+# Advent of AI Slop — Day 3: Snow globe
 
-A template for [Advent of AI Slop](https://advent-of-slop.quesma.com): one small web page a day, 1 to 24 December
-2026, built with any AI tool and published on your own GitHub Pages. One copy of this template per day.
+A snow globe of Spellen, built for [Advent of AI Slop](https://advent-of-slop.quesma.com).
 
-1. **Use this template** (the green button above) to make your own copy. Owner: you. Visibility: public. Name: the
-   one shown behind the day's door, such as `advent-of-slop-01-living-fishtank`.
-2. Switch on publishing, as below.
-3. Tell your coding agent what you want to build, and give it the instructions shown next to the day's idea.
+The town sits inside a glass globe on a wooden base: the church with its tall spire, a few houses,
+a wind turbine whose blades keep turning, and a pine tree. Snow flurries drift down in three
+depth layers, so the flakes pass in front of and behind the buildings.
 
-## Publishing
+Click the globe (or the "Shake it!" button) and the whole scene gets a shake: the snow swirls up
+into a storm and slowly settles back down, like a real snow globe.
 
-Every push to `main` publishes the page at `https://<you>.github.io/<repository>/`. GitHub needs it switched on
-once per repository:
+## Building it
 
-- **Settings > Pages > Source: GitHub Actions**
-- or, with the GitHub CLI: `gh api -X POST "repos/{owner}/{repo}/pages" -f build_type=workflow`
-
-If a "Publish" run failed before that, open it in the **Actions** tab and press **Re-run all jobs**.
-
-## More
-
-Step by step, from no GitHub account at all: [how to start](https://advent-of-slop.quesma.com/start/).
-
-It is Vite and TypeScript with pnpm, and a workflow that publishes every push to `main`. What you build is yours
-to choose. Details for you and your agent: [AGENTS.md](AGENTS.md).
+It is Vite and TypeScript with pnpm, and a workflow that publishes every push to `main`.
 
 ```sh
 pnpm install
 pnpm dev      # http://localhost:5173/
-pnpm build
+pnpm build    # typecheck and build to dist/
 ```
